@@ -1,0 +1,5 @@
+call,spots,band_changes,pct_spots_other_band_within_2min,pct_spotted_minutes_on_2plus_bands,run_segments_5min_plus,median_segment_min,distinct_run_freqs,median_wpm,active_h,silent_h
+N2IC,16548,167,36.7,19.1,44,31.0,142,33.0,33.3,8.6
+ND7K,18575,66,14.7,3.8,35,52.0,126,32.0,44.4,0.7
+K6LL,8136,0,0.0,0.0,14,49.0,50,27.0,20.4,25.4
+K1DG,6065,0,0.0,0.0,11,65.0,41,32.0,17.3,28.2

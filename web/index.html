@@ -1,0 +1,420 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  /* Layout: one reading column; station cards in a 4-up grid that stacks; each chart full width under its heading. */
+  .hd { max-width: 1040px; margin: 0 auto; display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .hd-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 var(--cds-gap-xs); }
+  .hd-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+  .hd-sub { font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); text-wrap: balance; max-width: 60ch; }
+  .hd-lede { font-size: var(--cds-font-size-heading); line-height: 1.45; max-width: 64ch; margin: 0; }
+  .hd-lede b, .hd-p b { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .hd h2 { font-size: var(--cds-font-size-title); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); text-wrap: balance; }
+  .hd-p { font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 68ch; margin: 0 0 var(--cds-gap-sm); }
+  .hd-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 72ch; margin: var(--cds-gap-xs) 0 0; line-height: 1.45; }
+  .hd-section { display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+  .hd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); }
+  .hd-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); align-content: start; min-width: 0; }
+  .hd-card-head { display: flex; align-items: center; gap: var(--cds-gap-sm); }
+  .hd-call { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); }
+  .hd-sw { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
+  .hd-card-desc { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.4; }
+  .hd-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-body); margin: 0; }
+  .hd-kv dt { color: var(--color-fg-muted); }
+  .hd-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .hd-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); align-items: center; }
+  .hd-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .hd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .hd-chart { position: relative; min-height: 260px; min-width: 0; }
+  .hd-chart.tall { min-height: 340px; }
+  .hd-chart.short { min-height: 150px; }
+  .hd-chart svg { display: block; width: 100%; overflow: visible; }
+  .hd-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .hd-chart .tick line { stroke: var(--cds-chart-grid); }
+  .hd-chart .domain { stroke: var(--cds-chart-axis); }
+  .hd-chart text.hd-val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .hd-chart text.hd-rowlab { fill: var(--color-fg); }
+  .hd-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.45; color: var(--color-fg); z-index: 2; min-width: 140px; max-width: 260px; font-variant-numeric: tabular-nums; }
+  .hd-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+  .hd-tip-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .hd-tip-row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+  .hd-fail { color: var(--color-bad); font-size: var(--cds-font-size-body); padding: var(--cds-pad-md) 0; }
+  .hd details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-md); }
+  .hd summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+  .hd details ul { padding-left: 1.2em; margin: var(--cds-gap-sm) 0 0; display: grid; gap: var(--cds-gap-xs); max-width: 72ch; font-size: var(--cds-font-size-body); line-height: 1.5; }
+  .hd-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+</style>
+
+<div class="hd">
+  <header id="top">
+    <p class="hd-eyebrow">CQ World Wide DX Contest · CW · 28–29 November 2026 · Reverse Beacon Network data</p>
+    <h1 class="hd-title">Heard From the Desert</h1>
+    <p class="hd-sub">How the RBN heard N2IC, ND7K and K6LL in the Southwest, with K1DG in New England for comparison</p>
+    <p class="hd-lede" data-read lang="en">On 15 m, K6LL at the KW7MM station was the loudest Southwest signal, <b data-draw="num" data-source="signal" data-field="db" data-where="band=15m&amp;rx_region=EU&amp;station=K6LL&amp;vs=N2IC" data-fmt="db" class="dash-skeleton">—</b> against N2IC at European skimmers and <b data-draw="num" data-source="signal" data-field="db" data-where="band=15m&amp;rx_region=JA&amp;station=K6LL&amp;vs=N2IC" data-fmt="db" class="dash-skeleton">—</b> in Japan. K1DG's shorter path into Europe put it <b data-draw="num" data-source="signal" data-field="db" data-where="band=15m&amp;rx_region=EU&amp;station=K1DG&amp;vs=N2IC" data-fmt="db" class="dash-skeleton">—</b> ahead of N2IC there.</p>
+  </header>
+
+  <section class="hd-section" id="stations">
+    <h2>The four stations</h2>
+    <div class="hd-cards">
+      <div class="hd-card" id="card-N2IC">
+        <div class="hd-card-head"><span class="hd-sw" data-call="N2IC"></span><span class="hd-call">N2IC</span></div>
+        <p class="hd-card-desc">New Mexico · single operator, all band</p>
+        <dl class="hd-kv">
+          <dt>Spots</dt><dd data-draw="num" data-source="stations" data-field="spots" data-where="call=N2IC" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Hours spotted</dt><dd data-draw="num" data-source="stations" data-field="hours_spotted" data-where="call=N2IC" data-fmt="h" class="dash-skeleton">—</dd>
+          <dt>European skimmers</dt><dd data-draw="num" data-source="stations" data-field="eu_skimmers" data-where="call=N2IC" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Spots with another band ≤2 min</dt><dd data-draw="num" data-source="stations" data-field="pct_other_band_2min" data-where="call=N2IC" data-fmt="pct" class="dash-skeleton">—</dd>
+          <dt>Median CW speed, wpm</dt><dd data-draw="num" data-source="stations" data-field="median_wpm" data-where="call=N2IC" data-fmt="int" class="dash-skeleton">—</dd>
+        </dl>
+      </div>
+      <div class="hd-card" id="card-ND7K">
+        <div class="hd-card-head"><span class="hd-sw" data-call="ND7K"></span><span class="hd-call">ND7K</span></div>
+        <p class="hd-card-desc">Arizona · multi-operator, single transmitter</p>
+        <dl class="hd-kv">
+          <dt>Spots</dt><dd data-draw="num" data-source="stations" data-field="spots" data-where="call=ND7K" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Hours spotted</dt><dd data-draw="num" data-source="stations" data-field="hours_spotted" data-where="call=ND7K" data-fmt="h" class="dash-skeleton">—</dd>
+          <dt>European skimmers</dt><dd data-draw="num" data-source="stations" data-field="eu_skimmers" data-where="call=ND7K" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Hours on 40 m</dt><dd data-draw="num" data-source="stations" data-field="hours_40m" data-where="call=ND7K" data-fmt="h" class="dash-skeleton">—</dd>
+          <dt>Median CW speed, wpm</dt><dd data-draw="num" data-source="stations" data-field="median_wpm" data-where="call=ND7K" data-fmt="int" class="dash-skeleton">—</dd>
+        </dl>
+      </div>
+      <div class="hd-card" id="card-K6LL">
+        <div class="hd-card-head"><span class="hd-sw" data-call="K6LL"></span><span class="hd-call">K6LL</span></div>
+        <p class="hd-card-desc">Arizona, remote at the KW7MM station · single op, 15 m only</p>
+        <dl class="hd-kv">
+          <dt>Spots</dt><dd data-draw="num" data-source="stations" data-field="spots" data-where="call=K6LL" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Hours spotted</dt><dd data-draw="num" data-source="stations" data-field="hours_spotted" data-where="call=K6LL" data-fmt="h" class="dash-skeleton">—</dd>
+          <dt>European skimmers</dt><dd data-draw="num" data-source="stations" data-field="eu_skimmers" data-where="call=K6LL" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Spots near decode floor</dt><dd data-draw="num" data-source="stations" data-field="pct_near_floor_15m" data-where="call=K6LL" data-fmt="pct" class="dash-skeleton">—</dd>
+          <dt>Median CW speed, wpm</dt><dd data-draw="num" data-source="stations" data-field="median_wpm" data-where="call=K6LL" data-fmt="int" class="dash-skeleton">—</dd>
+        </dl>
+      </div>
+      <div class="hd-card" id="card-K1DG">
+        <div class="hd-card-head"><span class="hd-sw" data-call="K1DG"></span><span class="hd-call">K1DG</span></div>
+        <p class="hd-card-desc">New Hampshire · single op, 15 m only</p>
+        <dl class="hd-kv">
+          <dt>Spots</dt><dd data-draw="num" data-source="stations" data-field="spots" data-where="call=K1DG" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Hours spotted</dt><dd data-draw="num" data-source="stations" data-field="hours_spotted" data-where="call=K1DG" data-fmt="h" class="dash-skeleton">—</dd>
+          <dt>European skimmers</dt><dd data-draw="num" data-source="stations" data-field="eu_skimmers" data-where="call=K1DG" data-fmt="int" class="dash-skeleton">—</dd>
+          <dt>Spots near decode floor</dt><dd data-draw="num" data-source="stations" data-field="pct_near_floor_15m" data-where="call=K1DG" data-fmt="pct" class="dash-skeleton">—</dd>
+          <dt>Median CW speed, wpm</dt><dd data-draw="num" data-source="stations" data-field="median_wpm" data-where="call=K1DG" data-fmt="int" class="dash-skeleton">—</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="hd-note">A spot is one skimmer hearing the station call CQ. Hours spotted counts 5-minute bins with at least one spot, a proxy for CQ time; search-and-pounce is invisible to the RBN. “Near decode floor” is the share of 15 m spots within 3 dB of the weakest signals that skimmer reported. K6LL and K1DG were spotted only on 15 m, so both are treated as single-band entries. KW7MM's own three 15 m skimmers never reported K6LL, consistent with K6LL transmitting from that site.</p>
+  </section>
+
+  <section class="hd-section" id="signal">
+    <h2>Signal strength at the same skimmers</h2>
+    <p class="hd-p" data-read lang="en">Each dot is a station's signal relative to the reference station, measured only at skimmers that heard both, in the same 2-hour block, so the skimmer's own antenna, noise and distance cancel out. Bars are 95% intervals. Split by where the skimmer is, the picture changes: on 40 m ND7K was <b data-draw="num" data-source="signal" data-field="db" data-where="band=40m&amp;rx_region=NA-E&amp;station=ND7K&amp;vs=N2IC" data-fmt="db" class="dash-skeleton">—</b> against N2IC in eastern North America but <b data-draw="num" data-source="signal" data-field="db" data-where="band=40m&amp;rx_region=EU&amp;station=ND7K&amp;vs=N2IC" data-fmt="db" class="dash-skeleton">—</b> in Europe, and on 15 m K6LL was <b data-draw="num" data-source="signal" data-field="db" data-where="band=15m&amp;rx_region=EU&amp;station=K6LL&amp;vs=K1DG" data-fmt="db" class="dash-skeleton">—</b> against K1DG in Europe, where K1DG's path is one or two hops shorter.</p>
+    <div class="hd-controls">
+      <select class="dash-select" id="fe-view" aria-label="Band and reference station">
+        <option value="15m|N2IC">15 m, relative to N2IC</option>
+        <option value="15m|K1DG">15 m, relative to K1DG</option>
+        <option value="40m|N2IC">40 m, ND7K relative to N2IC</option>
+        <option value="20m|N2IC">20 m, ND7K relative to N2IC</option>
+        <option value="10m|N2IC">10 m, ND7K relative to N2IC</option>
+        <option value="80m|N2IC">80 m, ND7K relative to N2IC</option>
+      </select>
+      <div class="hd-legend" aria-hidden="true">
+        <span><i class="hd-sw" data-call="N2IC"></i>N2IC</span>
+        <span><i class="hd-sw" data-call="ND7K"></i>ND7K</span>
+        <span><i class="hd-sw" data-call="K6LL"></i>K6LL</span>
+        <span><i class="hd-sw" data-call="K1DG"></i>K1DG</span>
+      </div>
+    </div>
+    <div class="hd-chart tall" id="fe-chart" data-draw="fe" data-source="signal"></div>
+    <p class="hd-note">Regions with fewer than 30 spots from either station are left out. Close-in North American skimmers measure skip distance and take-off angle as much as antennas; Europe, Japan and South America are the cleaner tests. All stations are assumed to have run 1500 W.</p>
+  </section>
+
+  <section class="hd-section" id="eu15">
+    <h2>15 m into Europe, hour by hour</h2>
+    <p class="hd-p" data-read lang="en">Distinct European skimmers that heard each station on 15 m in each hour. From Arizona and New Mexico the window was roughly 1400 to 1700Z. K6LL led the Saturday opening; on Sunday K1DG reached the most European skimmers of any station in any hour. ND7K's 15 m signal reached few European skimmers even in hours it was on 15 m, though where a European skimmer did hear it, it was about level with N2IC: a sign of beam heading or low-angle performance rather than raw signal.</p>
+    <div class="hd-legend" aria-hidden="true">
+      <span><i class="hd-sw" data-call="N2IC"></i>N2IC</span>
+      <span><i class="hd-sw" data-call="ND7K"></i>ND7K</span>
+      <span><i class="hd-sw" data-call="K6LL"></i>K6LL</span>
+      <span><i class="hd-sw" data-call="K1DG"></i>K1DG</span>
+    </div>
+    <div class="hd-chart" id="eu15-chart" data-draw="eu15" data-source="eu15"></div>
+    <p class="hd-note">Hours shown: 1000Z Saturday to 2000Z Sunday. A gap means the station was not spotted on 15 m that hour.</p>
+  </section>
+
+  <section class="hd-section" id="reach">
+    <h2>How many skimmers heard each station, all bands</h2>
+    <p class="hd-p" data-read lang="en">ND7K was spotted almost around the clock on one band at a time, as a multi-single run station should be. N2IC alternated CQs on two bands for much of the weekend (SO2R), with a longer off period early Sunday. The single-banders follow the 15 m day.</p>
+    <div class="hd-legend" aria-hidden="true">
+      <span><i class="hd-sw" data-call="N2IC"></i>N2IC</span>
+      <span><i class="hd-sw" data-call="ND7K"></i>ND7K</span>
+      <span><i class="hd-sw" data-call="K6LL"></i>K6LL</span>
+      <span><i class="hd-sw" data-call="K1DG"></i>K1DG</span>
+    </div>
+    <div class="hd-chart" id="reach-chart" data-draw="reach" data-source="reach"></div>
+  </section>
+
+  <section class="hd-section" id="conditions">
+    <h2>Conditions</h2>
+    <p class="hd-p" data-read lang="en">Saturday was unsettled, Sunday quieter. Even so, 15 m and 20 m opened well from North America to Europe on both days, judged by how many different North American stations calling CQ European skimmers heard each hour.</p>
+    <div class="hd-two">
+      <div>
+        <div class="hd-legend" aria-hidden="true">
+          <span><i class="hd-sw" data-band="40m"></i>40 m</span>
+          <span><i class="hd-sw" data-band="20m"></i>20 m</span>
+          <span><i class="hd-sw" data-band="15m"></i>15 m</span>
+          <span><i class="hd-sw" data-band="10m"></i>10 m</span>
+        </div>
+        <div class="hd-chart" id="cond-chart" data-draw="cond" data-source="cond"></div>
+        <p class="hd-note">North American calls heard calling CQ by European skimmers, per hour (whole contest, all stations).</p>
+      </div>
+      <div>
+        <div class="hd-chart" id="kp-chart" data-draw="kp" data-source="kp"></div>
+        <p class="hd-note">Planetary Kp, 3-hourly (GFZ Helmholtz Centre for Geosciences).</p>
+      </div>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>Method, caveats and what the RBN cannot settle</summary>
+    <ul data-read lang="en">
+      <li>Data: RBN raw daily files for 28 and 29 November 2026, CW spots of the four calls from 0000Z Saturday to 2359Z Sunday. No logs were used, so this measures transmitted signal and CQ time, not contacts or receive performance.</li>
+      <li>Screening: a spot is kept if it is on 160–10 m, on 15 m for the two single-band entries, and another skimmer reported the same call on the same band within ±1 kHz and ±10 minutes. Few spots were removed; the workbook lists every one.</li>
+      <li>Matched model: for each band and receive region, SNR = station + skimmer + 2-hour block, fitted by least squares over skimmers that heard at least two of the stations. The same method was used in the 2026 NYQP mobile study.</li>
+      <li>Regions: skimmer continent from the RBN, with North America split at 100°W and Japan separate from the rest of Asia.</li>
+      <li>ND7K, a multi-single, was spotted on two bands in the same minute only rarely. Most are band changes; a few are one-minute bursts on a second band while the run continued, and one stretch early Sunday afternoon alternates between 40 and 20 m. The RBN cannot say which transmitter sent these or what was sent; ND7K's log would settle it. Details are in the Word report and workbook.</li>
+      <li>Categories: N2IC single operator and ND7K multi-single as supplied; K6LL and K1DG single-band 15 m inferred from the RBN. K6LL's location rests on reports that he operated KW7MM remotely.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  window.HD = (() => {
+    const CALLS = ['N2IC', 'ND7K', 'K6LL', 'K1DG'];
+    const BANDS = ['40m', '20m', '15m', '10m'];
+    const col = (c) => dash.colors[CALLS.indexOf(c)];
+    const bandCol = (b) => dash.colors[4 + BANDS.indexOf(b)];
+    const sign = (v) => (v > 0 ? '+' : v < 0 ? '-' : '');
+    const FMT = {
+      db: (v) => `${sign(v)}${Math.abs(v).toFixed(1)} dB`,
+      int: (v) => d3.format(',')(Math.round(v)),
+      h: (v) => (+v).toFixed(1),
+      pct: (v) => `${Math.round(v)}%`,
+      num: (v) => String(v),
+    };
+    const parseH = d3.utcParse('%Y-%m-%dT%H:%MZ');
+    const tickFmt = (d) => `${d3.utcFormat('%a')(d)} ${d3.utcFormat('%H')(d)}Z`;
+    function failed(el, d) {
+      el.classList.remove('dash-skeleton');
+      if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return true; }
+      if (d.status !== 'ok') {
+        const p = document.createElement('p'); p.className = 'hd-fail';
+        p.textContent = d.status === 'error' ? 'This chart could not load its data.' : '—';
+        el.replaceChildren(p); return true;
+      }
+      return false;
+    }
+    function tip(el) {
+      let t = el.querySelector('.hd-tip');
+      if (!t) { t = document.createElement('div'); t.className = 'hd-tip'; t.hidden = true; el.appendChild(t); }
+      return t;
+    }
+    function placeTip(el, t, x, y) {
+      const w = el.clientWidth, tw = t.offsetWidth || 180;
+      t.style.left = `${Math.max(0, Math.min(w - tw, x + 12))}px`;
+      t.style.top = `${Math.max(0, y - 10)}px`;
+    }
+    function tipRows(t, head, rows) {
+      const h = document.createElement('div'); h.className = 'hd-tip-h'; h.textContent = head;
+      const items = rows.map(([label, color, value]) => {
+        const r = document.createElement('div'); r.className = 'hd-tip-row';
+        const a = document.createElement('span');
+        if (color) { const s = document.createElement('i'); s.className = 'hd-sw'; s.style.background = color; a.appendChild(s); }
+        a.appendChild(document.createTextNode(label));
+        const b = document.createElement('span'); b.textContent = value;
+        r.append(a, b); return r;
+      });
+      t.replaceChildren(h, ...items);
+    }
+    // time-series line chart: series = [{key, color, label, points: [{t, v}]}] on a full hourly grid (v null = gap)
+    function lines(el, series, opts) {
+      const W = el.clientWidth, H = opts.height || 260;
+      const m = {t: 10, r: 12, b: 28, l: 40};
+      const hours = series[0] ? series[0].points.map((p) => p.t) : [];
+      const x = d3.scaleUtc().domain(d3.extent(hours)).range([m.l, W - m.r]);
+      const ymax = d3.max(series, (s) => d3.max(s.points, (p) => p.v)) || 1;
+      const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - m.b, m.t]);
+      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+        .attr('role', 'img').attr('aria-label', opts.aria);
+      const nt = Math.max(2, Math.floor((W - m.l - m.r) / 90));
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).ticks(d3.utcHour.every(Math.max(3, Math.ceil(((hours.length || 48) / nt) / 3) * 3))).tickFormat(tickFmt).tickSizeOuter(0));
+      svg.append('g').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      const day2 = Date.UTC(2026, 10, 29);
+      if (x.domain()[0] < day2 && x.domain()[1] > day2) {
+        svg.append('line').attr('x1', x(day2)).attr('x2', x(day2)).attr('y1', m.t).attr('y2', H - m.b)
+          .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+      }
+      const ln = d3.line().defined((p) => p.v != null).x((p) => x(p.t)).y((p) => y(p.v));
+      svg.append('g').selectAll('path').data(series).join('path')
+        .attr('d', (s) => ln(s.points)).attr('fill', 'none').style('stroke', (s) => s.color).attr('stroke-width', 2)
+        .attr('stroke-linejoin', 'round');
+      const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+      const dots = svg.append('g');
+      const t = tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b)
+        .attr('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px, py] = d3.pointer(ev);
+          const i = Math.max(0, Math.min(hours.length - 1, d3.bisectCenter(hours.map(Number), +x.invert(px))));
+          const h = hours[i];
+          cross.attr('x1', x(h)).attr('x2', x(h)).attr('visibility', 'visible');
+          const pts = series.map((s) => ({s, v: s.points[i].v})).filter((d) => d.v != null);
+          dots.selectAll('circle').data(pts).join('circle').attr('cx', x(h)).attr('cy', (d) => y(d.v)).attr('r', 4)
+            .style('fill', (d) => d.s.color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+          tipRows(t, `${d3.utcFormat('%a %d %b, %H00–%H59Z')(h)}`, pts.length ? pts.map((d) => [d.s.label, d.s.color, opts.fmt(d.v)]) : [['Not spotted', null, '']]);
+          t.hidden = false; placeTip(el, t, px, py);
+        })
+        .on('pointerleave', () => { t.hidden = true; cross.attr('visibility', 'hidden'); dots.selectAll('circle').remove(); });
+      el.replaceChildren(svg.node(), t);
+    }
+    function grid(from, to) { return d3.utcHour.range(from, to); }
+    return {CALLS, BANDS, col, bandCol, FMT, parseH, failed, tip, placeTip, tipRows, lines, grid};
+  })();
+
+  // legend and card swatches take the series colours
+  document.querySelectorAll('.hd-sw[data-call]').forEach((s) => { s.style.background = HD.col(s.getAttribute('data-call')); });
+  document.querySelectorAll('.hd-sw[data-band]').forEach((s) => { s.style.background = HD.bandCol(s.getAttribute('data-band')); });
+  document.querySelectorAll('#fe-view').forEach((sel) => sel.addEventListener('change', () => dash.draw('fe')));
+
+  // any single number: data-source, data-field, data-where (k=v&k=v), data-fmt
+  dash.draw('num', (el) => {
+    const d = dash.data(el.getAttribute('data-source'));
+    if (d.status === 'loading') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const conds = (el.getAttribute('data-where') || '').split('&').filter(Boolean).map((p) => p.split('=').map(decodeURIComponent));
+    const row = d.data.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+    const v = row ? row[el.getAttribute('data-field')] : null;
+    el.textContent = v == null ? '—' : HD.FMT[el.getAttribute('data-fmt') || 'num'](v);
+  });
+
+  // matched-model dot plot
+  dash.draw('fe', (el) => {
+    const d = dash.data('signal');
+    if (HD.failed(el, d)) return;
+    const sel = document.getElementById('fe-view');
+    const [band, ref] = (sel ? sel.value : '15m|N2IC').split('|');
+    const REG = [['all', 'All skimmers'], ['EU', 'Europe'], ['JA', 'Japan'], ['SA', 'South America'], ['NA-E', 'N. America, east'], ['NA-W', 'N. America, west']];
+    const rows = d.data.filter((r) => r.band === band && r.vs === ref);
+    const sts = HD.CALLS.filter((c) => rows.some((r) => r.station === c));
+    const regs = REG.filter(([k]) => rows.some((r) => r.rx_region === k));
+    const W = el.clientWidth, narrow = W < 520;
+    const m = {t: 14, r: 70, b: 30, l: narrow ? 92 : 130};
+    const rowH = 14 * sts.length + 18;
+    const H = m.t + m.b + rowH * regs.length;
+    const lo = d3.min(rows, (r) => r.db - 1.96 * r.se_db), hi = d3.max(rows, (r) => r.db + 1.96 * r.se_db);
+    const x = d3.scaleLinear().domain([Math.min(-2, lo), Math.max(2, hi)]).nice().range([m.l, W - m.r]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `${band} signal relative to ${ref} by receive region, in dB, with 95% intervals`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - m.l - m.r) / 70))).tickFormat((v) => `${v > 0 ? '+' : ''}${v}`).tickSize(-(H - m.t - m.b)))
+      .call((g) => g.select('.domain').remove());
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b)
+      .style('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5);
+    svg.append('text').attr('x', x(0)).attr('y', H - 4).attr('text-anchor', 'middle').text(`${ref} = 0 dB`);
+    const t = HD.tip(el);
+    regs.forEach(([k, lab], i) => {
+      const y0 = m.t + i * rowH;
+      if (i > 0) svg.append('line').attr('x1', 0).attr('x2', W - m.r).attr('y1', y0).attr('y2', y0).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'hd-rowlab').attr('x', 0).attr('y', y0 + rowH / 2).attr('dy', '0.35em').text(lab);
+      sts.forEach((s, j) => {
+        const r = rows.find((q) => q.rx_region === k && q.station === s);
+        if (!r) return;
+        const y = y0 + 9 + j * 14 + 4;
+        const g = svg.append('g').style('cursor', 'default');
+        g.append('line').attr('x1', x(r.db - 1.96 * r.se_db)).attr('x2', x(r.db + 1.96 * r.se_db)).attr('y1', y).attr('y2', y)
+          .style('stroke', HD.col(s)).attr('stroke-width', 2);
+        g.append('circle').attr('cx', x(r.db)).attr('cy', y).attr('r', 5).style('fill', HD.col(s)).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+        g.append('text').attr('class', 'hd-val').attr('x', W - m.r + 8).attr('y', y).attr('dy', '0.35em').text(`${s} ${HD.FMT.db(r.db).replace(' dB', '')}`);
+        g.append('rect').attr('x', m.l).attr('y', y - 7).attr('width', Math.max(0, W - m.l)).attr('height', 14).attr('fill', 'transparent')
+          .on('pointermove', (ev) => {
+            const [px, py] = d3.pointer(ev, el);
+            HD.tipRows(t, `${s} relative to ${ref} · ${band} · ${lab}`, [
+              ['Difference', HD.col(s), HD.FMT.db(r.db)],
+              ['95% interval', null, `±${(1.96 * r.se_db).toFixed(1)} dB`],
+              [`${s} spots`, null, d3.format(',')(r.n_station_spots)],
+              [`${ref} spots`, null, d3.format(',')(r.n_ref_spots)],
+              ['Skimmers', null, String(r.skimmers_used)],
+            ]);
+            t.hidden = false; HD.placeTip(el, t, px, py);
+          })
+          .on('pointerleave', () => { t.hidden = true; });
+      });
+    });
+    el.replaceChildren(svg.node(), t);
+  });
+
+  dash.draw('eu15', (el) => {
+    const d = dash.data('eu15');
+    if (HD.failed(el, d)) return;
+    const hours = HD.grid(Date.UTC(2026, 10, 28, 10), Date.UTC(2026, 10, 29, 21));
+    const series = HD.CALLS.map((c) => {
+      const by = new Map(d.data.filter((r) => r.call === c).map((r) => [+HD.parseH(r.hour), r.eu_skimmers]));
+      return {key: c, label: c, color: HD.col(c), points: hours.map((h) => ({t: h, v: by.has(+h) ? by.get(+h) : null}))};
+    });
+    HD.lines(el, series, {aria: 'Distinct European skimmers hearing each station on 15 m, per hour', fmt: (v) => `${v} EU skimmers`});
+  });
+
+  dash.draw('reach', (el) => {
+    const d = dash.data('reach');
+    if (HD.failed(el, d)) return;
+    const hours = HD.grid(Date.UTC(2026, 10, 28, 0), Date.UTC(2026, 10, 30, 0));
+    const series = HD.CALLS.map((c) => {
+      const by = new Map(d.data.filter((r) => r.call === c).map((r) => [+HD.parseH(r.hour), r]));
+      return {key: c, label: c, color: HD.col(c), points: hours.map((h) => ({t: h, v: by.has(+h) ? by.get(+h).skimmers : null}))};
+    });
+    HD.lines(el, series, {aria: 'Distinct skimmers hearing each station per hour, all bands', fmt: (v) => `${v} skimmers`});
+  });
+
+  dash.draw('cond', (el) => {
+    const d = dash.data('cond');
+    if (HD.failed(el, d)) return;
+    const hours = HD.grid(Date.UTC(2026, 10, 28, 0), Date.UTC(2026, 10, 30, 0));
+    const series = HD.BANDS.map((b) => {
+      const by = new Map(d.data.filter((r) => r.band === b).map((r) => [+HD.parseH(r.hour), r.na_calls_heard_in_eu]));
+      return {key: b, label: b.replace('m', ' m'), color: HD.bandCol(b), points: hours.map((h) => ({t: h, v: by.has(+h) ? by.get(+h) : null}))};
+    });
+    HD.lines(el, series, {aria: 'North American calls heard calling CQ by European skimmers, per hour, by band', fmt: (v) => `${v} calls`});
+  });
+
+  dash.draw('kp', (el) => {
+    const d = dash.data('kp');
+    if (HD.failed(el, d)) return;
+    const W = el.clientWidth, H = 260, m = {t: 18, r: 8, b: 28, l: 28};
+    const rows = d.data.map((r) => ({t: HD.parseH(r.start), kp: r.kp}));
+    const x = d3.scaleBand().domain(rows.map((r) => +r.t)).range([m.l, W - m.r]).paddingInner(0.12);
+    const y = d3.scaleLinear().domain([0, 6]).range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Planetary Kp index, 3-hourly, 28-29 November 2026');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+    const every = W < 420 ? 4 : 2;
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(x.domain().filter((_, i) => i % every === 0)).tickFormat((v) => `${d3.utcFormat('%a')(new Date(v))} ${d3.utcFormat('%H')(new Date(v))}Z`).tickSizeOuter(0));
+    const bw = x.bandwidth();
+    svg.append('g').selectAll('path').data(rows).join('path')
+      .attr('d', (r) => { const x0 = x(+r.t), y0 = y(r.kp), y1 = y(0), rr = Math.min(4, bw / 2); return `M${x0},${y1}V${y0 + rr}Q${x0},${y0} ${x0 + rr},${y0}H${x0 + bw - rr}Q${x0 + bw},${y0} ${x0 + bw},${y0 + rr}V${y1}Z`; })
+      .style('fill', 'var(--cds-chart-muted)');
+    if (bw > 22) {
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'hd-val').attr('x', (r) => x(+r.t) + bw / 2).attr('y', (r) => y(r.kp) - 4)
+        .attr('text-anchor', 'middle').text((r) => r.kp.toFixed(1));
+    }
+    const t = HD.tip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(+r.t)).attr('y', m.t).attr('width', bw).attr('height', H - m.t - m.b)
+      .attr('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        const [px, py] = d3.pointer(ev, el);
+        HD.tipRows(t, `${d3.utcFormat('%a %d %b, %H00Z')(r.t)} + 3 h`, [['Kp', null, r.kp.toFixed(2)]]);
+        t.hidden = false; HD.placeTip(el, t, px, py);
+      })
+      .on('pointerleave', () => { t.hidden = true; });
+    el.replaceChildren(svg.node(), t);
+  });
+</script>

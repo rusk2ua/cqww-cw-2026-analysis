@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+venv/
+__pycache__/
+*.pyc
+raw-rbn-data/
+work/rbn_cw_window.parquet
+work/render/
+web/store/
+~$*
