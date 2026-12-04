@@ -20,6 +20,7 @@ The method follows the 2026 NYQP mobile study: stations are compared only where 
 - `report/figures/`: the report's charts as PNG
 - `scripts/`: the analysis pipeline, in run order
 - `web/`: the interactive web page (`index.html`) and its datasets (`data/*.json`)
+- `docs/`: the same page as a standalone site, published with GitHub Pages at https://rusk2ua.github.io/cqww-cw-2026-analysis/
 - `work/out/`: intermediate tables (CSV and parquet) written by `03_analysis.py`
 - `work/ext/`: reference downloads: the RBN node list (`skt.html`) and the GFZ Kp nowcast (`kp.txt`)
 
