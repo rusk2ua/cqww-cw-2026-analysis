@@ -8,3 +8,8 @@ work/rbn_cw_window.parquet
 work/render/
 web/store/
 ~$*
+invitations_report.py
+invitations_summary_*.md
+rbncompare_invitations_*.xlsx
+rbncompare_project_package/
+rbncompare_project_package.zip
