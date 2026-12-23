@@ -13,3 +13,5 @@ invitations_summary_*.md
 rbncompare_invitations_*.xlsx
 rbncompare_project_package/
 rbncompare_project_package.zip
+.claude/
+report/rbncompare_sample_N2IC_ND7K_K6LL_K1DG.pdf
